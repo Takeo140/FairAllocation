@@ -1,0 +1,21 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Lean 4.36.0
+        run: |
+          curl -sSfL https://elan.lean-lang.org | sh -s -- -y --default-toolchain leanprover/lean4:v4.36.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Compile every Lean file in the repository root
+        run: |
+          for f in *.lean; do
+            echo "== $f"
+            lean "$f"
+          done
