@@ -142,14 +142,14 @@ theorem rems_bound (V S : Nat) (hV : 0 < V) (l : List Nat) :
     have hrem : shareRem V S v < V := Nat.mod_lt _ hV
     simp only [List.map_cons, List.sum_cons, countPositive]
     by_cases hr : 0 < shareRem V S v
-    · rw [if_pos hr]
+    · rw [ite_eq_left hr]
       have h1 : (V - 1) * (1 + countPositive V S t)
           = (V - 1) + (V - 1) * countPositive V S t := by
         rw [Nat.mul_add, Nat.mul_one]
       rw [h1]
       omega
     · have hr0 : shareRem V S v = 0 := Nat.eq_zero_of_not_pos hr
-      rw [if_neg hr]
+      rw [ite_eq_right hr]
       simp only [Nat.zero_add]
       omega
 
@@ -197,17 +197,17 @@ theorem allocate_sum (V S : Nat) (l : List Nat) (L : Nat) :
   | cons v t ih =>
     simp only [allocate, countPositive, List.map_cons, List.sum_cons]
     by_cases hcond : 0 < L ∧ 0 < shareRem V S v
-    · rw [if_pos hcond, if_pos hcond.2, List.sum_cons, ih (L - 1)]
+    · rw [ite_eq_left hcond, ite_eq_left hcond.2, List.sum_cons, ih (L - 1)]
       omega
-    · rw [if_neg hcond, List.sum_cons, ih L]
+    · rw [ite_eq_right hcond, List.sum_cons, ih L]
       by_cases hr : 0 < shareRem V S v
-      · rw [if_pos hr]
+      · rw [ite_eq_left hr]
         have hL0 : L = 0 := by
           rcases Nat.eq_zero_or_pos L with h | h
           · exact h
           · exact absurd ⟨h, hr⟩ hcond
         omega
-      · rw [if_neg hr]
+      · rw [ite_eq_right hr]
         simp only [Nat.zero_add]
         omega
 
@@ -220,12 +220,12 @@ theorem allocate_within (V S : Nat) (l : List Nat) (L : Nat) :
   | cons v t ih =>
     simp only [allocate]
     by_cases hcond : 0 < L ∧ 0 < shareRem V S v
-    · rw [if_pos hcond]
+    · rw [ite_eq_left hcond]
       simp only [Within]
       refine ⟨Or.inr ?_, ih (L - 1)⟩
       unfold upperQuota
-      rw [if_neg (Nat.ne_of_gt hcond.2)]
-    · rw [if_neg hcond]
+      rw [ite_eq_right (Nat.ne_of_gt hcond.2)]
+    · rw [ite_eq_right hcond]
       show (lowerQuota V S v = lowerQuota V S v
           ∨ lowerQuota V S v = upperQuota V S v)
         ∧ Within V S t (allocate V S t L)

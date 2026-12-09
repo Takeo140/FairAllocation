@@ -1,0 +1,8 @@
+name = "fair-allocation"
+version = "1.0.0"
+defaultTargets = ["FairAllocationLib"]
+
+[[lean_lib]]
+name = "FairAllocationLib"
+srcDir = "."
+roots = ["FairAllocation", "LargestRemainder", "DHondt"]

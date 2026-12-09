@@ -61,6 +61,8 @@ License: Apache-2.0
 
 namespace LargestRemainder
 
+/-! ## 1. Quotas, remainders, and counting positive remainders -/
+
 /-- The lower quota: the floor of the exact share `v * S / V`.
     Nat division by zero is zero; every theorem assumes `0 < V`. -/
 def lowerQuota (V S v : Nat) : Nat := (v * S) / V
@@ -85,6 +87,8 @@ def countUnbonusedPositive (V S : Nat) : List Nat → List Nat → Nat
   | v :: vs, b :: bs =>
     (if 0 < shareRem V S v ∧ b = 0 then 1 else 0)
       + countUnbonusedPositive V S vs bs
+
+/-! ## 2. Floor-stage arithmetic: the leftover is bounded by the positive remainders -/
 
 /-- The scaled shares decompose exactly:
     `V * Σ lower quotas + Σ remainders = (Σ votes) * S`. -/
@@ -192,6 +196,8 @@ theorem leftover_le_countPositive (S : Nat) (l : List Nat) (hV : 0 < l.sum) :
       omega
   · exact Nat.not_lt.mp hlt
 
+/-! ## 3. Counting unbonused positive remainders -/
+
 /-- The positive remainders are exactly the unbonused positives
     when no bonus seat has been handed out yet. -/
 theorem countPositive_eq_countUnbonusedPositive_zero (V S : Nat) (votes : List Nat) :
@@ -261,6 +267,8 @@ theorem one_le_countUnbonusedPositive_of (V S : Nat) (votes bonus : List Nat)
             exact ⟨rj, by simpa using hrj, hlt⟩
         simp only [countUnbonusedPositive]
         omega
+
+/-! ## 4. Choosing the largest remainder: `pickMax` and its specification -/
 
 /-- The best unbonused party: scanning from the head, the first
     party not yet given a bonus whose remainder is largest among
@@ -358,6 +366,8 @@ theorem pickMax_spec (rems bonus : List Nat) (hlen : rems.length = bonus.length)
               have hk' : bs[k']? = some 0 := by simpa using hk
               obtain ⟨rk, hrk, hle⟩ := hmax k' hk'
               exact ⟨rk, by simpa using hrk, hle⟩
+
+/-! ## 5. Bonus-list update lemmas -/
 
 /-- The all-zero bonus list sums to zero. -/
 theorem sum_replicate_zero (n : Nat) : (List.replicate n 0).sum = 0 := by
@@ -476,6 +486,8 @@ theorem countUnbonusedPositive_set (V S : Nat) (votes bonus : List Nat)
         simp only [countUnbonusedPositive, List.set]
         rw [ih bs j' hj' hb0' hrj']
         omega
+
+/-! ## 6. The bonus step and its iteration -/
 
 /-- One step of the largest-remainder rule: hand a bonus seat to the
     unbonused party with the largest remainder, if such a party
@@ -657,6 +669,8 @@ theorem lrBonusFrom_sum (V S : Nat) (votes bonus : List Nat) (n : Nat)
     · rw [h1]
       omega
 
+/-! ## 7. Remainder-monotonicity of the bonus list -/
+
 /-- Remainder-monotone: a bonused party never has a smaller
     remainder than an unbonused one. -/
 def MonoBonus (V S : Nat) (votes bonus : List Nat) : Prop :=
@@ -786,6 +800,8 @@ theorem lrBonus_mono (V S : Nat) (votes : List Nat) (n : Nat) :
     · simp [hj] at hb1
     · simp [hj] at hb1
 
+/-! ## 8. Bonused parties have positive remainders -/
+
 /-- Bonused parties have a positive remainder, position by
     position. -/
 def BonusPositive (V S : Nat) : List Nat → List Nat → Prop
@@ -889,6 +905,8 @@ theorem lrBonus_bonusPositive (V S : Nat) (votes : List Nat) (n : Nat) :
   lrBonusFrom_bonusPositive V S votes (List.replicate votes.length 0) n
     (by simp) (bonusPositive_replicate_zero V S votes)
 
+/-! ## 9. The allocation and quota compliance -/
+
 /-- The largest-remainder allocation: every party's lower quota, plus
     its bonus seat, if any. The second list is the bonus list,
     parallel to the votes. -/
@@ -968,6 +986,8 @@ theorem lrAlloc_within (V S : Nat) (votes bonus : List Nat)
       · right
         have hne : shareRem V S v ≠ 0 := Nat.ne_of_gt (hbp0 rfl)
         simp only [upperQuota, hne, ite_false]
+
+/-! ## 10. Headline theorems and worked examples -/
 
 /-- Headline 1: with the leftover count set to what the floor stage
     leaves, the largest-remainder allocation hands out exactly `S` seats. -/
